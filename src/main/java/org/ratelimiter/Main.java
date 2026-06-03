@@ -15,10 +15,10 @@ public class Main {
         AtomicInteger allowedCount = new AtomicInteger(0);
         String[] userIds = {"user1", "user2", "user3", "user4"};
 
-        for(int i=0;i<1000;i++){
+        for(int i=0;i<10000;i++){
             final String userId = userIds[i % 4];
             executorService.submit(()->{
-                for (int j = 0; j < 100; j++) {
+                for (int j = 0; j < 1000; j++) {
                     if (rateLimiterService.allowRequest(userId)) {
                         allowedCount.incrementAndGet();
                     }

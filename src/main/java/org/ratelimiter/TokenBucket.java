@@ -1,10 +1,13 @@
 package org.ratelimiter;
 
+import java.util.concurrent.locks.ReentrantLock;
+
 public class TokenBucket {
     private long tokens;
     private final long capacity;
     private final long refillRatePerSecond;
     private long lastTimeStampRefill;
+    private final ReentrantLock lock = new ReentrantLock();
 
     public TokenBucket(long capacity,long refillRatePerSecond){
         this.capacity=capacity;
@@ -25,5 +28,8 @@ public class TokenBucket {
     }
     public void decreementToken(){
         this.tokens--;
+    }
+    public ReentrantLock getLock(){
+        return lock;
     }
 }

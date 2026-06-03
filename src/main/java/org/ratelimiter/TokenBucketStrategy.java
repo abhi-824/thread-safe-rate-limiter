@@ -15,9 +15,9 @@ public class TokenBucketStrategy implements RateLimitingStrategy{
 
     @Override
     public boolean allowRequest(String userId) {
-        lock.lock();
+        TokenBucket tokenBucket = tokenBucketConcurrentHashMap.computeIfAbsent(userId, k -> new TokenBucket(capacity, refillRate));
+        tokenBucket.getLock().lock();
         try{
-            TokenBucket tokenBucket = tokenBucketConcurrentHashMap.computeIfAbsent(userId, k -> new TokenBucket(capacity, refillRate));
             tokenBucket.refill();
             if(tokenBucket.getTokens()>0){
                 tokenBucket.decreementToken();
@@ -25,8 +25,9 @@ public class TokenBucketStrategy implements RateLimitingStrategy{
             }
             return false;
         } finally {
-            lock.unlock();
+            tokenBucket.getLock().unlock();
         }
+
 
     }
 }
