@@ -7,8 +7,8 @@ public class RateLimiterService {
         this.rateLimitingStrategy = rateLimitingStrategy;
     }
 
-    public boolean allowRequest(){
-        return this.rateLimitingStrategy.allowRequest();
+    public boolean allowRequest(String userId){
+        return this.rateLimitingStrategy.allowRequest(userId);
     }
 
 }

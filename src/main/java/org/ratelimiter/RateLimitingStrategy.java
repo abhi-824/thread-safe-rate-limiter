@@ -1,5 +1,5 @@
 package org.ratelimiter;
 
 public interface RateLimitingStrategy {
-    boolean allowRequest();
+    boolean allowRequest(String userId);
 }

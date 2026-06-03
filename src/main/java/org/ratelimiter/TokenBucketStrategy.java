@@ -1,20 +1,23 @@
 package org.ratelimiter;
 
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.locks.ReentrantLock;
 
 public class TokenBucketStrategy implements RateLimitingStrategy{
-    private final TokenBucket tokenBucket;
+    ConcurrentHashMap<String, TokenBucket> tokenBucketConcurrentHashMap= new ConcurrentHashMap<>();
     private final ReentrantLock lock = new ReentrantLock();
-
-    public TokenBucketStrategy(TokenBucket tokenBucket) {
-        this.tokenBucket = tokenBucket;
+    private final long capacity, refillRate;
+    public TokenBucketStrategy(long capacity, long refillRate) {
+        this.refillRate=refillRate;
+        this.capacity = capacity;
     }
 
 
     @Override
-    public boolean allowRequest() {
+    public boolean allowRequest(String userId) {
         lock.lock();
         try{
+            TokenBucket tokenBucket = tokenBucketConcurrentHashMap.computeIfAbsent(userId, k -> new TokenBucket(capacity, refillRate));
             tokenBucket.refill();
             if(tokenBucket.getTokens()>0){
                 tokenBucket.decreementToken();

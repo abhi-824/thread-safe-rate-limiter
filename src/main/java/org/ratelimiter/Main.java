@@ -7,17 +7,19 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 public class Main {
     public static void main(String[] args) throws InterruptedException {
-        TokenBucket tokenBucket=new TokenBucket(100,10);
-        RateLimitingStrategy strategy= new TokenBucketStrategy(tokenBucket);
+        RateLimitingStrategy strategy= new TokenBucketStrategy(100,10);
         RateLimiterService rateLimiterService=new RateLimiterService(strategy);
+        long start = System.currentTimeMillis();
 
         ExecutorService executorService= Executors.newFixedThreadPool(10);
         AtomicInteger allowedCount = new AtomicInteger(0);
+        String[] userIds = {"user1", "user2", "user3", "user4"};
 
-        for(int i=0;i<10;i++){
+        for(int i=0;i<1000;i++){
+            final String userId = userIds[i % 4];
             executorService.submit(()->{
-                for (int j = 0; j < 20; j++) {
-                    if (rateLimiterService.allowRequest()) {
+                for (int j = 0; j < 100; j++) {
+                    if (rateLimiterService.allowRequest(userId)) {
                         allowedCount.incrementAndGet();
                     }
                 }
@@ -26,7 +28,8 @@ public class Main {
         executorService.shutdown();
         executorService.awaitTermination(5, TimeUnit.SECONDS);
         System.out.println("Allowed requests: " + allowedCount.get());
-        System.out.println("Tokens remaining: " + tokenBucket.getTokens());
+        long end = System.currentTimeMillis();
+        System.out.println("Time taken: " + (end - start) + "ms");
 
     }
 }
