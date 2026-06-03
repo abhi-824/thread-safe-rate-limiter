@@ -7,7 +7,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 public class Main {
     public static void main(String[] args) throws InterruptedException {
-        RateLimitingStrategy strategy= new TokenBucketStrategy(100,10);
+        RateLimitingStrategy strategy= new TokenBucketStrategy(100,0);
         RateLimiterService rateLimiterService=new RateLimiterService(strategy);
         long start = System.currentTimeMillis();
 
